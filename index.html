@@ -1,0 +1,124 @@
+<!DOCTYPE html>            <!--声明HTML文档-->
+<html lang="zh-CN">         <!--标定中文-->
+<head>
+    <meta charset="UTF-8">        <!--防止乱码-->
+    <title>待办清单</title>        <!--浏览器标签页显示的标题-->
+    <style>                 /*内部镶嵌css代码*/
+        *{                   /*里面的'*'字符表示选中全部元素*/
+            margin: 0;          /*外边距为0*/
+            padding: 0;       /*内边距为0*/
+            box-sizing: border-box;     /*设置边框*/
+            font-family: "Microsoft Yahei", sans-serif;      /*设置全局字体*/
+        }
+        body {                               /*对主体内容的调试*/
+            background-color:floralwhite;          /*背景色为floralwhite*/
+            padding: 50px;           /*内边距为50px*/
+        }
+        .container {     /*对整个container容器内容排版*/       
+            width: 450px;    /*宽度450px*/
+            margin: 0 auto;   /*外边距0，自动水平居中*/
+            background: white;     /*背景白色*/
+            padding: 30px;      /*内边距30px*/
+            border-radius: 12px;     /*圆角*/
+            box-shadow: 0 4px 12px #00000015;     /*阴影部分*/
+        }
+        h2 {                      /*标题部分*/                   
+            text-align: center;     /*居中*/
+            margin-bottom: 20px;     /*底部外边距为20px*/
+            color: #333;      /*颜色为深灰色*/
+        }
+        .input-area {         /*输入框区域*/
+            display: flex;    /*flex布局*/
+            gap: 8px;      /*元素间间隔为8px*/
+            margin-bottom: 20px;      /*底部外边距为20px*/
+        }
+        input {      /*输入区域*/   
+            flex: 1;         /*输入框占剩余所有宽度*/
+            padding: 10px 12px;        /*内边距10px、12px*/
+            border: 1px solid #ccc;      /*边框宽度1px，颜色*/
+            border-radius: 6px;         /*圆角*/
+            font-size: 16px;    /*字体大小*/
+        }
+        button {        /*按钮区域*/
+            padding: 10px 16px;     /*内边框10px、16px*/
+            background: #3498db;     /*背景颜色*/
+            color: white;       /*字体颜色*/
+            border: none;    /*去除默认边框*/
+            border-radius: 6px;    
+            cursor: pointer;
+        }
+        button:hover {        /*鼠标悬浮时*/
+            background: #2980b9;    /*颜色变为深蓝*/
+        }
+        .todo-item {     /*待办事项区域*/
+            display: flex;     /*flex布局*/
+            align-items: center;     /*垂直居中*/
+            justify-content: space-between;     /*分开放置*/
+            padding: 10px 0;     /*内边距10px、0*/
+            border-bottom: 1px solid #eee;    /*按钮1px，颜色*/
+        }
+        .todo-text {        /*任务文本*/
+            font-size: 16px;   /*字体大小*/
+        }
+        .finished {       /*完成*/
+            text-decoration: line-through;     /*文字中间划线*/
+            color: #999;     /*颜色为灰色*/
+        }
+        .del-btn {      /*删除按钮*/
+            background: #e74c3c;    /*背景红色*/
+            padding: 5px 10px;      /*内边距5px、10px*/
+            font-size: 14px;      /*字体大小*/
+        }
+    </style>
+</head>
+<body>             <!--HTML可视化内容部分-->
+    <div class="container">       <!--把整个内容放进container容器中，方便在css部分统一调整-->
+        <h2>待办清单</h2>       <!--标题-->
+        <div class="input-area">            <!--把该部分放入输入区域容器-->
+            <input type="text" id="todoInput" placeholder="输入新任务...">    <!--文本输入框，id选择器便于JS获取，placeholder是提示文字-->
+            <button id="addBtn">添加</button>    <!--添加按钮-->
+        </div>                                     <!--input-area部分结束-->
+        <div id="todoList"></div>               <!--空区域，放了一个id便于JS改动-->
+    </div>                    <!--container区域结束-->
+
+    <script>            <!--插入JS部分-->
+        const input = document.getElementById('todoInput');      //获取输入框
+        const addBtn = document.getElementById('addBtn');         //获取添加按钮
+        const listBox = document.getElementById('todoList');        //获取待办列表放置区域
+
+        function addTodo() {                  //调用函数：增加一条待办事项
+            const text = input.value.trim();       //获取输入框内容并通过.trim()去掉首尾空格
+            if (text === "") {                 //如果输入框为空，弹出提示“任务不能为空！”
+                alert("任务不能为空！");
+                return;
+            }
+            const itemDiv = document.createElement('div');   //创建一个元素div，作为待办事项的容器
+            itemDiv.className = "todo-item";                  //给这个容器加上class选择器，方便css统一管理
+            const textSpan = document.createElement('span');      //创建一个span元素，作为待办事项的文字部分
+            textSpan.className = "todo-text";            //span为待办事项文字部分
+            textSpan.innerText = text;            //span的文字内容等于用户输入的任务内容
+            textSpan.onclick = function () {             //点击可以取消文字内容
+                this.classList.toggle("finished");
+            }
+
+            const delBtn = document.createElement('button');      //创建删除按钮
+            delBtn.className = "del-btn";
+            delBtn.innerText = "删除";         //按钮文字为“删除”
+            delBtn.onclick = function () {          //点击将该事项移出事项方框
+                itemDiv.remove();
+            }
+
+            itemDiv.appendChild(textSpan);      //把span放入div
+            itemDiv.appendChild(delBtn);       //把删除按钮放入div
+            listBox.appendChild(itemDiv);      //把整个div任务放到列表容器中
+
+            input.value = "";      //添加成功后，清空输入框      
+        }       //调用的函数结束
+
+        addBtn.onclick = addTodo;       //点击添加按钮时，执行addTodo
+        input.onkeydown = function (e) {
+            if (e.key === "Enter") addTodo();    //如果按下回车同样可以添加任务
+        }
+    </script>     <!--JS脚本结束-->
+</body>      <!--可视化部分结束-->
+</html>     <!--整个HTML结束-->
